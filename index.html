@@ -31,6 +31,25 @@
 
     <link rel="preconnect" href="https://www.clarity.ms" crossorigin />
       <!-- nd:tracking:start (Novo Dash kit; gerado de src/nd/client.ts, não editar à mão) -->
+      <script>
+        // GHL links carry the contact: out of the URL before Pixel, GA4 and Clarity read it. The form takes it from nd_arrival.
+        // F = PREFILL in src/nd/attribution.ts (e2e.cjs fails when they differ). A reload or back/forward keeps the arrival; a new navigation drops it.
+        (function () {
+          try {
+            var F = ['full_name', 'email', 'phone'];
+            var u = new URL(location.href), q = u.search;
+            if (!F.some(function (k) { return u.searchParams.has(k); })) {
+              var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+              var again = nav ? nav.type === 'reload' || nav.type === 'back_forward' : !!(performance.navigation && performance.navigation.type);
+              if (!again) sessionStorage.removeItem('nd_arrival');
+              return;
+            }
+            sessionStorage.setItem('nd_arrival', q);
+            F.forEach(function (k) { u.searchParams.delete(k); });
+            history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+          } catch (e) { /* storage blocked: the URL stays as it came, so the form still prefills */ }
+        })();
+      </script>
     <script>window.__ND={"pixel":"4326414901006955","ga4":"G-RM8ZE8H789","ads":"AW-18177687947","clarity":"ymw9ljkhe1"}</script>
     <script>
       (function (n) {
