@@ -1,0 +1,9 @@
+/* Natal 2026, this page only. The kit tells a button from a text link by its own fill, and it
+   reads a fill ending in ", 0)" as transparent: this page's red, rgb(204, 0, 0), falls in that
+   trap. A transparent background-image changes nothing on screen and lets the kit see the
+   buttons. Scoped to html.xm-on, which exists only while the layer is mounted. */
+html.xm-on button[class*="bg-[#CC0000]"],
+html.xm-on header.fixed button {
+  /* the header button sets the background shorthand inline, hence the !important */
+  background-image: linear-gradient(transparent, transparent) !important;
+}

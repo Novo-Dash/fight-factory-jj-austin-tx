@@ -1,0 +1,731 @@
+/* Natal 2026: the seasonal layer. Everything is scoped under .xm*, nothing leaks into the page. */
+
+@font-face {
+  font-family: "XM Hand";
+  src: url("/natal/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.xm,
+.xm-top {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout paint;
+}
+.xm-top { overflow: visible; contain: none; }
+.xm, .xm-top, .xm-doc { transition: opacity 0.25s, visibility 0s; }
+html.xm-hidden .xm,
+html.xm-hidden .xm-top,
+html.xm-hidden .xm-doc { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+.xm *,
+.xm-top *,
+.xm-doc * { pointer-events: none; }
+
+.xm-doc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.xm-cta--in { z-index: 3; }
+.xm-cta--in, .xm-cta--in * { pointer-events: none; }
+html.xm-hidden .xm-cta--in { visibility: hidden; }
+.xm-cta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  transition: opacity 0.4s;
+}
+.xm-cta > svg { display: block; overflow: visible; }
+
+.xm-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------------------------------------------------------------- the strip under the navbar */
+
+.xm-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--xm-top, 64px);
+}
+.xm--a .xm-nav .xm-cap {
+  position: absolute;
+  left: -10px;
+  top: -11px;
+  filter: drop-shadow(0 3px 3px rgba(40, 60, 80, 0.18));
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 0.9, 0.2, 1.2);
+}
+html.xm-solid .xm--a .xm-nav .xm-cap { opacity: 1; transform: none; }
+
+.xm-garland {
+  position: absolute;
+  left: 0;
+  top: -6px;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3));
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.7s, transform 1s cubic-bezier(0.2, 1.2, 0.35, 1) 0.2s;
+}
+.xm.is-in .xm-garland { opacity: 1; transform: none; }
+.xm-lights {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  overflow: visible;
+}
+.xm-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 7px;
+  background: repeating-linear-gradient(-45deg, #d81f2a 0 9px, #fff 9px 18px);
+  background-size: 25.46px 100%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  animation: xm-ribbon 2.4s linear infinite;
+}
+.xm-ribbon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #e6b85a 12%, #e6b85a 88%, transparent);
+}
+@keyframes xm-ribbon { to { background-position: 25.46px 0; } }
+.xm-nav-holly {
+  position: absolute;
+  top: -14px;
+  width: 58px;
+}
+.xm-nav-holly--l { left: 4px; transform: rotate(-8deg); }
+.xm-nav-holly--r { right: 4px; transform: scaleX(-1) rotate(-8deg); }
+
+/* ---------------------------------------------------------------- airmail bands (variation a) */
+
+/* the letter's red, white and green stripes running down both screen edges, drifting slowly */
+.xm-band {
+  position: absolute;
+  top: var(--xm-top, 64px);
+  bottom: 0;
+  width: clamp(5px, 0.6vw, 9px);
+  background: repeating-linear-gradient(-45deg, #d81f2a 0 9px, #fff 9px 18px, #1f8a4c 18px 27px, #fff 27px 36px);
+  background-size: 100% 50.9px;
+  box-shadow: 0 0 0 1px rgba(20, 40, 60, 0.08), 0 0 12px rgba(20, 40, 60, 0.12);
+  animation: xm-band 3.6s linear infinite;
+  opacity: 0;
+  transition: opacity 0.8s 0.3s;
+}
+.xm.is-in .xm-band { opacity: 1; }
+.xm-band--l { left: 0; }
+.xm-band--r { right: 0; animation-direction: reverse; }
+@keyframes xm-band { to { background-position: 0 50.9px; } }
+
+/* ---------------------------------------------------------------- pendants on the navbar edges */
+
+.xm-pends {
+  position: absolute;
+  top: var(--xm-top, 64px);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.xm-pends--l { left: clamp(6px, 1.6vw, 26px); }
+.xm-pends--r { right: clamp(6px, 1.6vw, 26px); flex-direction: row-reverse; }
+.xm-pend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  transform: translateY(calc(-100% - 20px));
+  transition: transform 1.1s cubic-bezier(0.2, 1.25, 0.35, 1) calc(0.35s + var(--d, 0s));
+  animation: xm-sway 5.2s ease-in-out calc(1.6s + var(--d, 0s)) infinite alternate;
+}
+.xm.is-in .xm-pend { transform: none; }
+.xm-thread {
+  display: block;
+  width: 1.2px;
+  height: var(--len);
+  opacity: 0.85;
+}
+.xm-pends { scale: 0.82; }
+.xm-pends--l { transform-origin: 0 0; }
+.xm-pends--r { transform-origin: 100% 0; }
+.xm-pend-art { display: block; height: auto; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.22)); }
+@keyframes xm-sway { from { rotate: -3.5deg; } to { rotate: 3.5deg; } }
+
+/* ---------------------------------------------------------------- corner scenes */
+
+.xm-corner {
+  position: absolute;
+  bottom: 0;
+  width: clamp(80px, 9.4vw, 150px);
+  aspect-ratio: 26 / 23;
+  opacity: 0;
+  transform: scale(0.82) translateY(18px);
+  transition: opacity 0.9s ease, transform 1.2s cubic-bezier(0.2, 0.9, 0.25, 1), translate 0.9s cubic-bezier(0.3, 0.8, 0.3, 1);
+  /* stays put: only a few pixels sideways with the pointer, never up and down */
+  translate: calc(var(--mx, 0) * -5px) 0;
+}
+.xm-corner--bl { left: -1.5%; transform-origin: 0 100%; }
+.xm-corner--br { right: -1.5%; transform-origin: 100% 100%; transition-delay: 0.12s; }
+.xm.is-in .xm-corner { opacity: 1; transform: none; }
+.xm-corner .xm-p {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 8px 10px rgba(12, 30, 22, 0.22));
+}
+.xm-corner .xm-p--back { opacity: 0.92; translate: calc(var(--mx, 0) * 3px) 0; }
+/* a breeze: trees lean a degree from the trunk, slow */
+.xm-tree { transform-origin: 50% 100%; animation: xm-breeze 6.5s ease-in-out infinite alternate; }
+.xm-tree:nth-of-type(2n) { animation-duration: 8s; animation-delay: -2s; }
+@keyframes xm-breeze { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
+.xm-deer { transform-origin: 50% 100%; }
+.xm-cane--r { scale: -1 1; }
+.xm-corner .xm-p--pop {
+  transform: scale(0.4) translateY(30%);
+  transform-origin: 50% 100%;
+  transition: transform 0.7s cubic-bezier(0.3, 1.6, 0.4, 1) calc(0.9s + var(--pd, 0s));
+}
+.xm.is-in .xm-corner .xm-p--pop { transform: none; }
+.xm-mound {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 18%;
+}
+.xm-corner--br .xm-mound { transform: scaleX(-1); }
+
+.xm-drift {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 16px;
+  filter: drop-shadow(0 -2px 3px rgba(40, 60, 80, 0.12));
+  transform: translateY(100%);
+  transition: transform 1s cubic-bezier(0.2, 0.9, 0.25, 1) 0.2s;
+}
+.xm.is-in .xm-drift { transform: none; }
+
+/* ---------------------------------------------------------------- living details */
+
+.xm-tw { animation: xm-tw 2.6s ease-in-out var(--d, 0s) infinite; }
+@keyframes xm-tw { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+
+.xm-pulse { animation: xm-pulse 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes xm-pulse { 0%, 100% { opacity: 0.55; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.08); } }
+
+.xm-snowman .xm-blink { animation: xm-blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes xm-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.xm-snowman .xm-arm-r { animation: xm-wave 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+@keyframes xm-wave { 0%, 60%, 100% { rotate: 0deg; } 70% { rotate: -14deg; } 80% { rotate: 6deg; } 90% { rotate: -10deg; } }
+.xm-snowman .xm-head { animation: xm-tilt 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 90%; }
+@keyframes xm-tilt { 0%, 100% { rotate: -2deg; } 50% { rotate: 3deg; } }
+
+.xm-deer .xm-bell { animation: xm-bell 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+@keyframes xm-bell { 0%, 100% { rotate: -10deg; } 50% { rotate: 10deg; } }
+.xm-deer .xm-antlers { animation: xm-nod 7s ease-in-out infinite; transform-box: fill-box; transform-origin: 30% 100%; }
+@keyframes xm-nod { 0%, 100% { rotate: 0deg; } 50% { rotate: -2.5deg; } }
+.xm-spark { animation: xm-spark 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes xm-spark { 0%, 100% { transform: scale(0.5) rotate(0deg); opacity: 0.4; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+.xm-cane { animation: xm-lean 6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes xm-lean { 0%, 100% { rotate: -9deg; } 50% { rotate: -6deg; } }
+.xm-star-top { animation: xm-pulse 3.2s ease-in-out infinite; }
+
+/* lights: each bulb breathes, offset along the string so it reads as a slow chase */
+.xm-bulb .xm-halo { opacity: 0.18; filter: blur(4px); }
+.xm-bulb { animation: xm-bulb 2.8s ease-in-out calc(var(--i) * -0.37s) infinite; }
+.xm-bulb .xm-halo { animation: xm-halo 2.8s ease-in-out calc(var(--i) * -0.37s) infinite; }
+@keyframes xm-bulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes xm-halo { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.08; } }
+.xm-lights .xm-bulb { opacity: 0; }
+.xm.is-in .xm-lights .xm-bulb { opacity: 1; transition: opacity 0.3s calc(0.5s + var(--i) * 0.035s); }
+
+/* ---------------------------------------------------------------- the dressing of the booking buttons */
+
+.xm-cta { width: 0; height: 0; opacity: 0; animation: xm-cta-in 0.7s cubic-bezier(0.2, 1.2, 0.3, 1) 0.2s forwards; }
+@keyframes xm-cta-in { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+.xm-bsnow { display: block; overflow: visible; transform-origin: 50% 100%; }
+.xm-cta.is-hot .xm-bsnow { animation: xm-settle 0.7s cubic-bezier(0.3, 1.6, 0.4, 1); }
+@keyframes xm-settle { 0% { transform: none; } 30% { transform: scaleY(1.18) translateY(-1px); } 100% { transform: none; } }
+/* the drawer: tabs out from behind the button (mask = the button's own shape) */
+.xm--a { --fx-bg: #1d6b43; --fx-ink: #fff; --fx-border: #fff; }
+.xm--b { --fx-bg: #f6efe0; --fx-ink: #8e0f17; --fx-border: #d9a647; }
+.xm--c { --fx-bg: #ffffff; --fx-ink: #0a0a0a; --fx-border: #0a0a0a; }
+/* square, pointed brand (Fight Sports): straight tabs, uppercase like its nav, a red rule on top */
+.xm--c .xm-fx-tab { border-radius: 0; font: 700 11px/1 system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: inset 0 3px 0 #d81f2a, 0 8px 14px rgb(0 0 0 / 0.25); }
+.xm-fx { position: absolute; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.xm-fx-tab {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  border-radius: 999px;
+  background: linear-gradient(rgb(255 255 255 / 0.18), rgb(0 0 0 / 0.06)), var(--fx-bg);
+  color: var(--fx-ink);
+  border: 1.5px solid var(--fx-border);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.06), 0 8px 14px rgb(0 0 0 / 0.18);
+  font: 700 12.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(2px);
+  transition: transform 0.32s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.22s, filter 0.22s;
+}
+.xm-fx-tab--top { height: 44px; min-width: 44px; padding: 6px 9px 0; align-items: flex-start; transform: translateY(80%); }
+.xm-fx-tab--bot { height: 40px; padding: 0 15px 8px; align-items: flex-end; transform: translateY(-80%); }
+.xm-fx-tab svg { width: 26px; height: 26px; display: block; overflow: visible; flex: none; }
+.xm-fx-tab--top span { display: none; }
+/* text right under the button: the line rides up with the icon, nothing drops below */
+.fx-up .xm-fx-tab--bot { display: none; }
+.fx-up .xm-fx-tab--top { gap: 7px; padding: 6px 14px 0 9px; height: 54px; margin-top: -10px; }
+.fx-up .xm-fx-tab--top span { display: block; padding-top: 6px; }
+.xm-cta.is-open .xm-fx-tab {
+  transform: none;
+  opacity: 1;
+  filter: none;
+  transition: transform 0.42s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.15s, filter 0.3s;
+}
+.xm-cta.is-open .xm-fx-tab--bot { transition-delay: 0.05s; }
+
+/* ---------------------------------------------------------------- phone */
+
+@media (max-width: 767px) {
+  .xm-pends { gap: 4px; }
+  .xm-pend:nth-child(n + 2) { display: none; }
+  .xm-pend { scale: 0.72; transform-origin: 50% 0; }
+  .xm-thread { height: min(var(--len), 16px); }
+  .xm-drift { height: 10px; }
+  .xm-nav-holly { width: 40px; top: -10px; }
+}
+
+/* ---------------------------------------------------------------- reduced motion: the finished frame, still */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm *, .xm-top *, .xm-doc *, .xm-letter * { animation: none !important; transition: none !important; }
+  .xm-band { opacity: 1 !important; }
+  .xm-corner, .xm-pend, .xm-drift, .xm-corner .xm-p--pop, .xm-lights .xm-bulb, .xm-garland { opacity: 1 !important; transform: none !important; }
+  .xm-cta.is-open .xm-fx-tab { transform: none !important; }
+  .xm-cta { opacity: 1; animation: none; }
+}
+
+/* ================================================================ the letter to Santa */
+
+.xm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.xm-letter {
+  --w: min(560px, 88vw);
+  --ratio: 1.6;
+  --paper: #fbf6ea;
+  --ink-hand: #22345e;
+  --env: #f1e6cf;
+  --env-in: #d9c6a0;
+  --seal: radial-gradient(circle at 35% 30%, #ff6b6f, #c41822 55%, #7e0c14);
+  --seal-ink: #ffd9a0;
+  --edge: repeating-linear-gradient(-45deg, #d81f2a 0 10px, #fff 10px 20px, #1f8a4c 20px 30px, #fff 30px 40px);
+  position: relative;
+  overflow: hidden;
+}
+.xm-letter--b {
+  --env: #f3ead6;
+  --env-in: #cdbb92;
+  --seal: radial-gradient(circle at 35% 30%, #fff0b8, #e3b452 50%, #8f6216);
+  --seal-ink: #6b4810;
+  --edge: linear-gradient(#d9a647, #d9a647);
+}
+.xm-letter--c {
+  --env: #c81e29;
+  --env-in: #8e0f17;
+  --seal: radial-gradient(circle at 35% 30%, #fff0b8, #e3b452 50%, #8f6216);
+  --seal-ink: #8e0f17;
+  --edge: repeating-linear-gradient(-45deg, #fff 0 10px, #d81f2a 10px 20px);
+}
+.xm-letter__in { position: relative; }
+.xm-letter__cta { display: flex; justify-content: center; margin-top: clamp(28px, 4vw, 44px); }
+
+.xm-stage {
+  position: relative;
+  padding-top: calc(var(--w) / var(--ratio) * 0.78);
+  margin-top: clamp(8px, 2vw, 24px);
+}
+.xm-env {
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) / var(--ratio));
+  margin: 0 auto;
+  perspective: 1600px;
+  filter: drop-shadow(0 30px 40px rgba(20, 20, 30, 0.22));
+}
+.xm-env__back {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: var(--env-in);
+}
+.xm-env__front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 12px;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), rgba(0, 0, 0, 0.1) 50%, transparent calc(50% + 2px)) left bottom / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), rgba(0, 0, 0, 0.1) 50%, transparent calc(50% + 2px)) right bottom / 50% 100% no-repeat,
+    var(--env);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+/* the airmail border, inset a hair from the edge */
+.xm-env__front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  padding: 7px;
+  background: var(--edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.95;
+}
+.xm-letter--b .xm-env__front::before { padding: 1.5px; inset: 9px; border-radius: 6px; }
+.xm-env__flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 60%;
+  z-index: 4;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--env) 88%, #fff), var(--env));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1), z-index 0s 0.4s, filter 0.8s;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.12));
+}
+.xm-stage.is-open .xm-env__flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+  filter: brightness(0.92);
+}
+.xm-seal {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  z-index: 5;
+  width: clamp(46px, 7vw, 62px);
+  aspect-ratio: 1;
+  margin: calc(clamp(46px, 7vw, 62px) / -2) 0 0 calc(clamp(46px, 7vw, 62px) / -2);
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  background: var(--seal);
+  color: var(--seal-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), inset 0 0 0 4px rgba(255, 255, 255, 0.08), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.7, 0.4), opacity 0.4s;
+}
+.xm-seal svg { width: 56%; opacity: 0.85; }
+.xm-stage.is-open .xm-seal { transform: scale(1.35) rotate(18deg); opacity: 0; }
+
+.xm-paper {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 5%;
+  height: 90%;
+  z-index: 2;
+  border-radius: 6px;
+  padding: clamp(14px, 3.2vw, 30px) clamp(16px, 3.6vw, 36px);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), rgba(34, 52, 94, 0.12) calc(var(--lh) - 1px) var(--lh)) 0 calc(var(--pt) + var(--lh) * 0.2) / 100% 100% no-repeat,
+    var(--paper);
+  --lh: clamp(19px, 3.6vw, 30px);
+  --pt: clamp(14px, 3.2vw, 30px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 18px 40px -16px rgba(30, 30, 40, 0.35);
+  color: var(--ink-hand);
+  text-align: left;
+}
+.xm-stage.is-open .xm-paper { animation: xm-pull 1.7s cubic-bezier(0.55, 0, 0.25, 1) 0.55s forwards; }
+@keyframes xm-pull {
+  0% { transform: translateY(0); z-index: 2; }
+  48% { transform: translateY(-78%); z-index: 2; }
+  52% { transform: translateY(-78%) rotate(-1deg); z-index: 6; }
+  100% { transform: translateY(-46%) rotate(-1.6deg) scale(1.03); z-index: 6; }
+}
+.xm-hand {
+  margin: 0;
+  font: 600 calc(var(--lh) * 0.82) / var(--lh) "XM Hand", "Segoe Print", "Bradley Hand", cursive;
+  letter-spacing: 0.01em;
+}
+.xm-hand--dear { font-size: calc(var(--lh) * 1.02); font-weight: 700; }
+.xm-hand--ps { margin-top: calc(var(--lh) * 0.1); }
+.xm-hand--sign { text-align: right; padding-right: 4%; }
+.xm-wishes { list-style: none; margin: 0; padding: 0 0 0 2%; }
+.xm-wishes li { display: flex; align-items: center; gap: 0.45em; }
+.xm-wishes svg { width: calc(var(--lh) * 0.72); flex: none; overflow: visible; }
+.xm-box { fill: none; stroke: var(--ink-hand); stroke-width: 1.6; opacity: 0.75; }
+.xm-tick {
+  fill: none;
+  stroke: #c41822;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.xm-letter--b .xm-tick { stroke: #b0801f; }
+.xm-stage.is-open .xm-tick { transition: stroke-dashoffset 0.45s cubic-bezier(0.5, 0, 0.3, 1) calc(2.3s + var(--k) * 0.4s); stroke-dashoffset: 0; }
+
+.xm-stamp {
+  position: absolute;
+  right: clamp(12px, 3vw, 26px);
+  top: clamp(10px, 2.6vw, 22px);
+  width: clamp(48px, 9vw, 78px);
+  aspect-ratio: 4 / 5;
+  padding: 6px 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  rotate: 4deg;
+  background: #fff;
+  --hole: radial-gradient(circle at 50% 50%, transparent 2.4px, #000 2.6px) 0 0 / 7px 7px round;
+  -webkit-mask: var(--hole), linear-gradient(#000 0 0) 4px 4px / calc(100% - 8px) calc(100% - 8px) no-repeat;
+  mask: var(--hole), linear-gradient(#000 0 0) 4px 4px / calc(100% - 8px) calc(100% - 8px) no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+.xm-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #c41822;
+  background: #f6eedd;
+  z-index: -1;
+}
+.xm-letter--b .xm-stamp::before { border-color: #b0801f; background: #1d1d20; }
+.xm-letter--c .xm-stamp::before { background: #fdf3e6; }
+.xm-stamp svg { width: 66%; height: auto; margin-top: 4px; }
+.xm-stamp span { font: 700 clamp(5px, 0.9vw, 7.5px) / 1 system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #c41822; padding-bottom: 3px; }
+.xm-letter--b .xm-stamp span { color: #e3b452; }
+.xm-postmark {
+  position: absolute;
+  right: clamp(40px, 8vw, 70px);
+  top: clamp(22px, 5vw, 44px);
+  width: clamp(70px, 13vw, 120px);
+  color: rgba(34, 52, 94, 0.45);
+  rotate: -10deg;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .xm-letter { --w: 92vw; --ratio: 1.22; }
+  .xm-paper { --lh: 25px; --pt: 18px; }
+  .xm-stage { padding-top: calc(var(--w) / var(--ratio) * 0.62); }
+  @keyframes xm-pull {
+    0% { transform: translateY(0); z-index: 2; }
+    48% { transform: translateY(-66%); z-index: 2; }
+    52% { transform: translateY(-66%) rotate(-1deg); z-index: 6; }
+    100% { transform: translateY(-40%) rotate(-1.2deg) scale(1.02); z-index: 6; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm-paper { transform: translateY(-46%) rotate(-1.6deg); z-index: 6 !important; }
+  .xm-env__flap { transform: rotateX(180deg); z-index: 0; }
+  .xm-seal { opacity: 0; }
+  .xm-tick { stroke-dashoffset: 0; }
+}
+.xm-letter__head { text-align: center; }
+.xm-letter__head > * { margin-left: auto; margin-right: auto; }
+
+/* the white page: the snow needs a blue edge to read (variation a) */
+.xm--a .xm-drift { filter: drop-shadow(0 -2px 4px rgba(60, 110, 170, 0.28)); }
+.xm--a .xm-nav .xm-cap { filter: drop-shadow(0 3px 4px rgba(60, 110, 170, 0.3)); }
+.xm--a .xm-bsnow { filter: drop-shadow(0 1px 2px rgba(60, 110, 170, 0.35)); }
+
+/* ================================================================ the opening: Santa's sleigh (variation a) */
+
+.xm-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: none; /* never takes a click: any input just skips it */
+  overflow: hidden;
+}
+.xm-intro__half {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 45%, rgba(255, 90, 90, 0.18), transparent 60%),
+    radial-gradient(140% 110% at 50% 50%, transparent 55%, rgba(40, 0, 6, 0.55)),
+    linear-gradient(160deg, #c8202a 0%, #a5121b 55%, #7e0c14 100%);
+  will-change: transform;
+}
+.xm-intro__face { position: absolute; inset: 0; }
+.xm-intro__greet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -52%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+.xm-intro__kicker {
+  font: 600 clamp(11px, 0.9vw, 14px) / 1 system-ui, sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #f6d98f;
+}
+.xm-intro__title {
+  font: 700 clamp(64px, 7.4vw, 132px) / 0.95 "XM Hand", "Bradley Hand", cursive;
+  background: linear-gradient(180deg, #fff3c4 0%, #f0c766 48%, #c8932d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(70, 0, 8, 0.45)) drop-shadow(0 14px 28px rgba(40, 0, 6, 0.45));
+  padding: 0 0.1em;
+}
+/* the gold lip on each half's cut edge */
+.xm-intro__edge { position: absolute; inset: 0; overflow: visible; }
+.xm-intro__edge line { stroke: #f0c766; stroke-width: 3; }
+/* the seam, drawn behind the sleigh: sharp, bright, no fade */
+.xm-intro__seam { position: absolute; inset: 0; overflow: visible; }
+.xm-intro__seam line {
+  stroke: #fff3c4;
+  stroke-width: 3;
+  stroke-linecap: butt;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.95));
+}
+.xm-intro__team {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 14px rgba(40, 0, 6, 0.45)) drop-shadow(0 0 10px rgba(255, 220, 140, 0.3));
+  will-change: transform;
+}
+/* galloping in the air: hind and front legs swing in opposite phase, the team bobs */
+.xm-intro .xm-legs-f, .xm-intro .xm-legs-b { transform-box: fill-box; animation: xm-gallop 0.26s ease-in-out infinite alternate; }
+.xm-intro .xm-legs-f { transform-origin: 0% 0%; }
+.xm-intro .xm-legs-b { transform-origin: 100% 0%; animation-delay: -0.13s; }
+@keyframes xm-gallop { from { rotate: -9deg; } to { rotate: 9deg; } }
+.xm-intro .xm-deer1 { animation: xm-bob 0.52s ease-in-out infinite alternate; }
+.xm-intro .xm-deer2 { animation: xm-bob 0.52s ease-in-out -0.26s infinite alternate; }
+@keyframes xm-bob { from { translate: 0 -2px; } to { translate: 0 2px; } }
+.xm-intro .xm-wave { transform-box: fill-box; transform-origin: 0% 100%; animation: xm-wave2 0.4s ease-in-out infinite alternate; }
+@keyframes xm-wave2 { from { rotate: -10deg; } to { rotate: 12deg; } }
+@media (prefers-reduced-motion: reduce), (max-width: 1023px) { .xm-intro { display: none; } }
+
+/* ------------------------------------------------------------------ the card in the booking form (09/12)
+   Goes into the kit's left panel, before its footer (card.ts). Desktop: the card. Phones: one strip. */
+.xm-fc { position: relative; margin-top: auto; }
+.xm-fc + .nd-panel-foot { margin-top: 0; }
+.xm-fc p { margin: 0; }
+.xm-fc-full { position: relative; padding-top: 14px; }
+.xm-fc-card {
+  position: relative; display: flex; align-items: center; gap: 14px; min-height: 120px;
+  padding: 18px 18px 18px 16px; border-radius: 14px; overflow: visible;
+  box-shadow: 0 18px 32px -14px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.18);
+}
+.xm-fc-copy { position: relative; z-index: 1; display: grid; gap: 4px; min-width: 0; }
+.xm-fc-kick { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.xm-fc-title { font-family: "XM Hand", cursive; font-weight: 700; font-size: 34px; line-height: 0.95; }
+.xm-fc-from { font-size: 12px; line-height: 1.35; opacity: 0.78; }
+.xm-fc-from b { font-weight: 700; }
+.xm-fc svg { display: block; }
+.xm-fc-flake { position: absolute; transform: rotate(var(--r)); pointer-events: none; }
+.xm-fc-slim { display: none; }
+
+/* a: Neve, white card, snow on top, the pine */
+.xm-fc--a .xm-fc-card { background: linear-gradient(160deg, #ffffff 0%, #f1f6fc 100%); color: #12263b; transform: rotate(-1.6deg); padding-bottom: 24px; }
+.xm-fc--a .xm-fc-cap { position: absolute; left: -7px; right: -7px; top: -12px; height: 30px; z-index: 2; }
+.xm-fc--a .xm-fc-cap svg { width: 100%; height: 100%; }
+.xm-fc--a .xm-fc-pine { flex: none; width: 58px; height: 76px; }
+.xm-fc--a .xm-fc-kick { color: #5d86b0; }
+.xm-fc--a .xm-fc-title { color: #c41822; }
+.xm-fc--a .xm-fc-band {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-radius: 0 0 14px 14px;
+  background: repeating-linear-gradient(90deg, #c41822 0 14px, #fff 14px 20px, #1f8a4c 20px 34px, #fff 34px 40px);
+}
+
+/* b: Pinhos, cream ticket, gold line, perforated stub */
+.xm-fc--b .xm-fc-card {
+  gap: 0; padding: 0; color: #2a1d0e; border-radius: 10px;
+  background: radial-gradient(120% 140% at 20% 0%, #fffaf0 0%, #f3e8d2 70%, #e6d4b0 100%);
+  /* the two notches at the perforation */
+  -webkit-mask: radial-gradient(circle 9px at 78px 0, #0000 98%, #000) top/100% 51% no-repeat, radial-gradient(circle 9px at 78px 100%, #0000 98%, #000) bottom/100% 51% no-repeat;
+          mask: radial-gradient(circle 9px at 78px 0, #0000 98%, #000) top/100% 51% no-repeat, radial-gradient(circle 9px at 78px 100%, #0000 98%, #000) bottom/100% 51% no-repeat;
+}
+.xm-fc--b .xm-fc-card::before { content: ""; position: absolute; inset: 6px; border: 1px solid #c9a24c; border-radius: 6px; pointer-events: none; }
+.xm-fc--b { filter: drop-shadow(0 16px 22px rgb(0 0 0 / 0.5)); }
+.xm-fc--b .xm-fc-card { box-shadow: none; transform: rotate(1.2deg); }
+.xm-fc--b .xm-fc-stub {
+  flex: none; align-self: stretch; width: 78px; display: grid; place-content: center; justify-items: center; gap: 6px;
+  border-right: 2px dashed #c9a24c; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: #9c6b1c;
+}
+.xm-fc--b .xm-fc-star { width: 40px; height: 40px; }
+.xm-fc--b .xm-fc-copy { padding: 20px 18px 20px 16px; }
+.xm-fc--b .xm-fc-kick { color: #9c6b1c; }
+.xm-fc--b .xm-fc-title { font-family: inherit; font-size: 24px; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1; }
+
+/* c: Doces, red gift tag with candy stripes, eyelet, holly */
+.xm-fc--c .xm-fc-card {
+  color: #fff; padding: 20px 58px 20px 34px; border: 6px solid transparent; border-radius: 12px 12px 12px 12px;
+  background: linear-gradient(150deg, #e6343c, #b3121c) padding-box, repeating-linear-gradient(-45deg, #fff 0 7px, #d81f2a 7px 14px) border-box;
+  transform: rotate(-1.2deg);
+}
+.xm-fc--c .xm-fc-eyelet { position: absolute; left: 9px; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: var(--nd-panel, #111); box-shadow: 0 0 0 3px #e6b85a, inset 0 1px 2px rgb(0 0 0 / 0.5); }
+.xm-fc--c .xm-fc-holly { position: absolute; left: -20px; top: -26px; width: 52px; height: 44px; transform: rotate(-14deg); z-index: 2; }
+.xm-fc--c .xm-fc-cane { position: absolute; right: 12px; bottom: 10px; width: 30px; height: 76px; transform: rotate(14deg); }
+.xm-fc--c .xm-fc-title { font-size: 38px; }
+.xm-fc--c .xm-fc-kick { color: #ffe3a3; }
+.xm-fc--c .xm-fc-from { opacity: 0.9; }
+
+/* short panels: the card loses its third line */
+@media (min-width: 768px) and (max-height: 820px) {
+  .xm-fc-from { display: none; }
+  .xm-fc-card { min-height: 0; }
+  .xm-fc--a .xm-fc-pine { width: 44px; height: 58px; }
+}
+/* very short: no card, the form wins */
+@media (min-width: 768px) and (max-height: 700px) { .xm-fc { display: none; } }
+
+/* phones: the panel is a slim header; one strip under the title */
+@media (max-width: 767px) {
+  .xm-fc { margin: 10px -44px 0 0; }
+  .xm-fc-full { display: none; }
+  .xm-fc-slim {
+    display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+  }
+  .xm-fc-slim span { overflow: hidden; text-overflow: ellipsis; }
+  .xm-fc-slim svg { flex: none; }
+  .xm-fc-slim-art { width: 20px; height: 18px; }
+  .xm-fc--a .xm-fc-slim { background: #fff; color: #c41822; box-shadow: inset 0 -3px 0 #1f8a4c; }
+  .xm-fc--b .xm-fc-slim { background: #f6ecd8; color: #2a1d0e; box-shadow: inset 0 0 0 1px #c9a24c; }
+  .xm-fc--c .xm-fc-slim { color: #fff; border: 3px solid transparent; background: linear-gradient(#c41822, #c41822) padding-box, repeating-linear-gradient(-45deg, #fff 0 5px, #d81f2a 5px 10px) border-box; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xm-fc-full { animation: xm-fc-in 0.6s 0.15s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+  .xm-fc--c .xm-fc-holly { animation: xm-fc-sway 3.6s 0.8s ease-in-out infinite alternate; }
+}
+@keyframes xm-fc-in { from { opacity: 0; transform: translateY(14px) rotate(-3deg); } to { opacity: 1; transform: none; } }
+@keyframes xm-fc-sway { to { transform: rotate(-4deg); } }
