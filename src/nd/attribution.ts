@@ -9,7 +9,7 @@ const PARAMS = [
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
   'fbclid', 'gclid', 'gad_source', 'wbraid', 'gbraid',
 ] as const
-/** Contact data GHL puts in its links to prefill the form: never stored. */
+/** Contact data GHL puts in its links to prefill the form: never stored. Same list as F in head.html (e2e.cjs checks). */
 const PREFILL = ['full_name', 'email', 'phone']
 
 function clean(value: string | null) {
@@ -36,9 +36,20 @@ function landingFromUrl(): Record<string, string> {
   return out
 }
 
+/** The query this page arrived with: the head block moves GHL's contact params out of the URL into nd_arrival. */
+function arrival() {
+  try {
+    const q = sessionStorage.getItem('nd_arrival')
+    if (q) return new URLSearchParams(q)
+  } catch {
+    /* storage blocked: the head block left the URL as it came */
+  }
+  return new URLSearchParams(window.location.search)
+}
+
 /** A GHL link back to the site: the contact's data in the URL and no campaign. */
 function isGhlLink() {
-  const params = new URLSearchParams(window.location.search)
+  const params = arrival()
   return PREFILL.some((k) => params.has(k)) && !PARAMS.some((k) => clean(params.get(k)))
 }
 
@@ -98,7 +109,7 @@ export function isGhlReturnVisit(): boolean {
 }
 
 export function prefillFromUrl(country: Country = 'US') {
-  const params = new URLSearchParams(window.location.search)
+  const params = arrival()
   return {
     fullName: clean(params.get('full_name')) ?? '',
     email: clean(params.get('email')) ?? '',
