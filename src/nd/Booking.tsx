@@ -1,14 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties, FormEvent, InputHTMLAttributes, ReactNode } from 'react'
 
-import { PHONE_ERROR, PHONE_PLACEHOLDER, captureAttribution, formatPhone, isPhone, prefillFromUrl, toE164 } from './attribution'
+import { PHONE_ERROR, PHONE_PLACEHOLDER, captureAttribution, formatPhone, isPhone, prefillFromUrl } from './attribution'
 import { client, copy, copyOf, unitOf, type Copy } from './config'
 import {
   dateKey, fetchPrograms, groupPrograms, isPaid, isWaitlist, locale, longDate, noteOf, optionHint, parseKey, shortName, timeLabel, type Program,
 } from './programs'
-import { adsConversion, fbTrack, gaTrack, identify, startUnit } from './tracking'
+import { submitBooking, submitLead } from './submit'
+import { fbTrack, gaTrack, startUnit } from './tracking'
 import type { Audience, Client } from './types'
-import { sendBooking, sendLead, type BookingData } from './webhook'
+import type { BookingData } from './webhook'
 import './nd.css'
 
 // The booking funnel of every Novo Dash landing page. Identical in all LPs;
@@ -34,6 +35,8 @@ type Options = {
   leadOnly?: boolean
   /** Extra fields for Webhook 1 on this page (campaign data). */
   leadExtra?: Record<string, unknown>
+  /** Contact a page's own form already collected (BookingForm only): step 1 keeps just the class picker. */
+  contact?: Pick<BookingData, 'fullName' | 'email' | 'phone'>
   /** Class picked on open (a program card's "Book this class"): GHL calendar id. /book also reads ?class=<calendar id>. */
   calendarId?: string
   /** Paid trial: the LP's checkout, shown after the time pick. Absent, the booking is free (as always). */
@@ -208,7 +211,7 @@ export function BookingForm(props: Options & { onDone?: () => void }) {
   const scope = useId()
   const [step, setStep] = useState<1 | 2 | 'pay' | 'done'>(1)
   const [data, setData] = useState<BookingData>(() => ({
-    ...prefillFromUrl(c.academy.country), childName: '', calendarId: '', date: '', time: '', preferredAudience: audience ?? '',
+    ...prefillFromUrl(c.academy.country), ...props.contact, childName: '', calendarId: '', date: '', time: '', preferredAudience: audience ?? '',
   }))
   const [programs, setPrograms] = useState<ProgramsState>({ status: 'loading', list: [] })
   const leadSent = useRef(false)
@@ -233,8 +236,6 @@ export function BookingForm(props: Options & { onDone?: () => void }) {
 
   const program = programs.list.find((p) => p.calendar_id === data.calendarId) ?? null
   const isFallback = programs.status !== 'loading' && programs.list.length === 0
-  const who = program?.audience ?? data.preferredAudience
-  const user = () => ({ name: data.fullName.trim(), email: data.email.trim(), phone: toE164(data.phone, c.academy.country) })
 
   if (step === 'done') {
     const booked = Boolean(program && data.date && data.time)
@@ -248,10 +249,7 @@ export function BookingForm(props: Options & { onDone?: () => void }) {
   }
 
   const book = () => {
-    fbTrack('Schedule', { content_category: who }, user(), c.tracking)
-    gaTrack('trial_booked', { audience: who }, c.tracking)
-    adsConversion(c.tracking.adsBookedLabel, c.tracking)
-    if (program && data.date && data.time) sendBooking(data, program, source, c)
+    submitBooking(data, program, source, c)
     setStep('done')
   }
 
@@ -290,16 +288,12 @@ export function BookingForm(props: Options & { onDone?: () => void }) {
       onChange={patch}
       leadOnly={leadOnly}
       paid={Boolean(Payment)}
+      contactKnown={Boolean(props.contact)}
       total={Payment ? 3 : 2}
       onNext={() => {
         if (!leadSent.current) {
-          // Identify before the Lead fires, or Advanced Matching and Enhanced Conversions miss it.
           leadSent.current = true
-          identify(user(), c.tracking)
-          sendLead(data, program, source, leadExtra, c)
-          fbTrack('Lead', { content_category: who }, user(), c.tracking)
-          gaTrack('generate_lead', { audience: who }, c.tracking)
-          adsConversion(c.tracking.adsLeadLabel, c.tracking)
+          submitLead(data, program, source, leadExtra, c)
         }
         // Waitlist class: the lead is all there is; no calendar, no Webhook 2, no Schedule.
         setStep(isWaitlist(program) || leadOnly ? 'done' : 2)
@@ -309,12 +303,13 @@ export function BookingForm(props: Options & { onDone?: () => void }) {
 }
 
 function Step1({
-  scope, data, programs, program, isFallback, leadOnly, paid, total, onChange, onNext,
+  scope, data, programs, program, isFallback, leadOnly, paid, total, contactKnown, onChange, onNext,
 }: {
   scope: string
   leadOnly: boolean
   paid: boolean
   total: number
+  contactKnown: boolean
   data: BookingData
   programs: ProgramsState
   program: Program | null
@@ -363,7 +358,7 @@ function Step1({
   return (
     <form onSubmit={submit} noValidate className="nd-stack">
       <Head step={1} total={leadOnly ? 1 : total} title={copy.formTitle} text={copy.formText} />
-      <div className="nd-stack-sm">
+      {contactKnown ? null : <div className="nd-stack-sm">
         <Field id={`${scope}-name`} label="Full name" autoComplete="name" placeholder="Jane Doe" value={data.fullName} error={errors.fullName}
           onChange={(e) => edit({ fullName: e.target.value })} />
         <div className="nd-row">
@@ -372,7 +367,7 @@ function Step1({
           <Field id={`${scope}-phone`} label="Phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={PHONE_PLACEHOLDER[country]} value={data.phone} error={errors.phone}
             onChange={(e) => edit({ phone: formatPhone(e.target.value, country) })} />
         </div>
-      </div>
+      </div>}
       <fieldset className="nd-stack-xs">
         <legend className="nd-label">{isFallback ? 'Who is training?' : 'Choose your class'}<span className="nd-req" aria-hidden="true">*</span></legend>
         {programs.status === 'loading' ? (
