@@ -28,8 +28,11 @@ html.xm-hidden .xm-doc { opacity: 0; visibility: hidden; transition: opacity 0.2
   position: absolute;
   left: 0;
   top: 0;
-  width: 0;
+  width: 100%;
   height: 0;
+  /* a button that reaches the screen edge must not widen the page on phones: cut sideways, never up or down */
+  overflow-x: clip;
+  overflow-y: visible;
   pointer-events: none;
 }
 .xm-cta--in { z-index: 3; }
