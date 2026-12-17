@@ -36,7 +36,11 @@ export default async function handler(
   // Only this LP's own pixels: the token reaches every pixel of the agency.
   if (!body.pixel_id || !pixels.has(body.pixel_id)) return res.status(400).json({ error: 'unknown pixel' })
   const token = process.env.META_CAPI_ACCESS_TOKEN
-  if (!token) return res.status(200).json({ ok: false })
+  // ok is the real outcome (the browser ignores it): a missing token and a refusal by Meta both used to be silent.
+  if (!token) {
+    console.error('capi: META_CAPI_ACCESS_TOKEN is not set')
+    return res.status(200).json({ ok: false, reason: 'no token' })
+  }
 
   const u = body.user ?? {}
   const user: Record<string, unknown> = {}
@@ -53,6 +57,7 @@ export default async function handler(
   if (body.fbp) user.fbp = body.fbp
   if (body.fbc) user.fbc = body.fbc
 
+  let ok = false
   try {
     const r = await fetch(`https://graph.facebook.com/v23.0/${body.pixel_id}/events?access_token=${token}`, {
       method: 'POST',
@@ -65,9 +70,10 @@ export default async function handler(
         ...(process.env.META_TEST_EVENT_CODE ? { test_event_code: process.env.META_TEST_EVENT_CODE } : {}),
       }),
     })
+    ok = r.ok
     if (!r.ok) console.error('capi: Meta rejected', body.event, await r.text())
   } catch (err) {
     console.error('capi: request failed', err)
   }
-  res.status(200).json({ ok: true })
+  res.status(200).json(ok ? { ok } : { ok, reason: 'meta' })
 }
