@@ -427,17 +427,6 @@ const PANELS: Panel[] = [
     icon: 'nogi',
     points: ['A room of first-timers', 'Nobody outranks anybody', 'The place to start from zero'],
   },
-  {
-    id: 'wrestling',
-    href: '/programs#adults',
-    eyebrow: 'Takedowns',
-    title: 'Wrestling',
-    meta: 'Monday 11:00 AM',
-    photo: '/site/programs/adults-nogi.webp',
-    alt: 'A no-gi round finishing on top during an adults class',
-    icon: 'wrestling',
-    points: ['Taught by wrestlers', 'Top pressure and entries', 'Feeds straight into no-gi'],
-  },
 ]
 
 function Programs() {
