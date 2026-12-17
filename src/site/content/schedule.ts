@@ -33,7 +33,6 @@ export const TRACKS: { id: Track; label: string; short: string }[] = [
   { id: 'nogi', label: 'No-Gi', short: 'No-Gi' },
   { id: 'kids', label: 'Kids', short: 'Kids' },
   { id: 'womens', label: "Women's", short: "Women's" },
-  { id: 'wrestling', label: 'Wrestling', short: 'Wrestling' },
 ]
 
 export const DAYS = [
@@ -48,7 +47,8 @@ export const DAYS = [
 export const SLOTS: ClassSlot[] = [
   // ── Monday ─────────────────────────────────────────────────────────────
   { day: 1, start: '7:00 AM', end: '8:00 AM', name: 'Gi', track: 'gi', note: 'All levels' },
-  { day: 1, start: '11:00 AM', end: '12:00 PM', name: 'Wrestling', track: 'wrestling' },
+  // 17/12/2026 (Prof. Rodrigo): Monday 11 AM was Wrestling, the week's only one; now Gi All Levels.
+  { day: 1, start: '11:00 AM', end: '12:00 PM', name: 'Gi', track: 'gi', note: 'All levels' },
   { day: 1, start: '4:30 PM', end: '5:15 PM', name: 'Kids Gi', track: 'kids', note: 'Ages 4–6' },
   { day: 1, start: '5:15 PM', end: '6:00 PM', name: 'Kids Gi', track: 'kids', note: 'Ages 7–12' },
   { day: 1, start: '6:15 PM', end: '7:15 PM', name: 'Gi', track: 'gi', note: 'White & blue' },

@@ -9,6 +9,19 @@ import type { PostSummary } from './types'
 
 export const LATEST: PostSummary[] = [
     {
+      "slug": "worlds-results-2026",
+      "title": "Two Podiums for Fight Factory at the Worlds",
+      "date": "2026-12-17",
+      "category": "competition",
+      "excerpt": "Five Fight Factory athletes stepped on the mats at the Worlds, and two came home with medals: Sean Fitzpatrick took silver at brown belt Master 1, and Michael took bronze at blue belt.",
+      "cover": {
+        "src": "/site/blog/worlds-2026-team.webp",
+        "alt": "The Fight Factory team together on the mats at the academy",
+        "w": 1600,
+        "h": 544
+      }
+    },
+    {
       "slug": "william-tackett-guest-class",
       "title": "William Tackett is back on the mats this week",
       "date": "2026-09-15",
@@ -72,19 +85,6 @@ export const LATEST: PostSummary[] = [
         "alt": "Alicia Anaya after her match at the Elevate Submission Series",
         "w": 1125,
         "h": 766
-      }
-    },
-    {
-      "slug": "bjj-world-league-double-gold",
-      "title": "Multiple Golds for Fight Factory at the BJJ World League",
-      "date": "2026-06-17",
-      "category": "competition",
-      "excerpt": "Big weekend for the Fight Factory crew. Grayson and Jack both came home from the BJJ World League tournament with double gold, two championship brackets apiece.",
-      "cover": {
-        "src": "/site/blog/bjj-world-league-double-gold.webp",
-        "alt": "Grayson and Jack with their medals at the BJJ World League",
-        "w": 569,
-        "h": 427
       }
     }
   ]

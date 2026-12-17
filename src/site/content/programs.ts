@@ -64,13 +64,6 @@ export const ADULTS: Program = {
       track: 'nogi',
     },
     {
-      name: 'Wrestling',
-      note: 'Takedowns and top pressure, taught by wrestlers.',
-      days: 'Monday',
-      times: '11:00 AM',
-      track: 'wrestling',
-    },
-    {
       name: "Women's Class",
       note: 'Women-only mat time, all levels welcome.',
       days: 'Tue · Thu · Sat',
