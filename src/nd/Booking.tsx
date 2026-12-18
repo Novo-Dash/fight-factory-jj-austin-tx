@@ -226,7 +226,7 @@ export function BookingForm(props: Options & { onDone?: () => void }) {
         if (!alive) return
         setPrograms({ status: 'ready', list })
         const wanted = props.calendarId ?? new URLSearchParams(window.location.search).get('class')
-        if (list.length) setData((prev) => (prev.calendarId ? prev : { ...prev, calendarId: (list.find((p) => p.calendar_id === wanted) ?? list[0]).calendar_id }))
+        if (list.length) setData((prev) => (prev.calendarId ? prev : { ...prev, calendarId: list.find((p) => p.calendar_id === wanted)?.calendar_id ?? (list.length === 1 ? list[0].calendar_id : '') }))
       })
       .catch(() => alive && setPrograms({ status: 'error', list: [] }))
     return () => {
